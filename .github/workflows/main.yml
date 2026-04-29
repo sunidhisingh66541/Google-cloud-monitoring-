@@ -1,0 +1,56 @@
+name: Create GCS Bucket using WIF
+ 
+on:
+  workflow_dispatch:
+ 
+jobs:
+  create-bucket:
+    runs-on: ubuntu-latest
+ 
+    # REQUIRED for GitHub OIDC
+    permissions:
+      contents: read
+      id-token: write
+ 
+    steps:
+    # ------------------------------------------------------------
+    # 1. Checkout repository
+    # ------------------------------------------------------------
+    - name: Checkout code
+      uses: actions/checkout@v4
+ 
+    # ------------------------------------------------------------
+    # 2. Authenticate to Google Cloud using WIF
+    # ------------------------------------------------------------
+    - name: Authenticate to Google Cloud (WIF)
+      id: auth
+      uses: google-github-actions/auth@v2
+      with:
+        workload_identity_provider: projects/658173298939/locations/global/workloadIdentityPools/githubaction/providers/github
+        service_account: azure-devops-sa@monitoring-project-492511.iam.gserviceaccount.com
+ 
+    # ------------------------------------------------------------
+    # 3. Set up Python
+    # ------------------------------------------------------------
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: '3.12'
+ 
+    # ------------------------------------------------------------
+    # 4. Install Python dependencies
+    # ------------------------------------------------------------
+    - name: Install dependencies
+      run: |
+        python -m venv venv
+        source venv/bin/activate
+        pip install --upgrade pip
+        pip install google-cloud-storage google-auth
+ 
+    # ------------------------------------------------------------
+    # 5. Run your existing create-bucket.py file
+    # ------------------------------------------------------------
+    - name: Run create-bucket.py
+      run: |
+        source venv/bin/activate
+        python create-bucket.py
